@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../app-context.tsx";
+import { LiveShareButton } from "../components/LiveShare.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Sheet } from "../components/ui/dialog.tsx";
 import { activeRound, presentIds, roundShareText, roundUndoCount } from "../engine/session.ts";
@@ -157,6 +158,7 @@ export function PlayScreen() {
           </section>
         )}
         <div className="grid grid-cols-1 gap-2">
+          <LiveShareButton sessionId={session.id} full />
           <div className="grid grid-cols-2 gap-2">
             <Button size="lg" variant="secondary" data-testid="reshuffle" onClick={() => dispatch({ type: "reshuffle" })}>
               Reshuffle

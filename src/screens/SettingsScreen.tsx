@@ -27,7 +27,7 @@ export function SettingsScreen() {
     const link = document.createElement("a");
     const day = new Date(backup.exportedAt).toISOString().slice(0, 10);
     link.href = url;
-    link.download = `paddle-up-backup-${day}.json`;
+    link.download = `paddleup-live-backup-${day}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();

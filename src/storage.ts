@@ -10,14 +10,20 @@ import {
   type View,
 } from "./model.ts";
 
-const KEY = "paddle-up-v1";
+/**
+ * Distinct from the production app at /Paddle-up/, which stores its data under
+ * "paddle-up-v1" on the same github.io origin. Never read or write that key.
+ */
+export const STORAGE_KEY = "paddleup-live-v1";
+const KEY = STORAGE_KEY;
 
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem?(key: string): void;
 }
 
-function browserStorage(): StorageLike | null {
+export function browserStorage(): StorageLike | null {
   try {
     if (typeof localStorage === "undefined") return null;
     return localStorage;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../app-context.tsx";
+import { LiveShareButton } from "../components/LiveShare.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { roundShareText } from "../engine/session.ts";
 import { shareText } from "../lib/clipboard.ts";
@@ -36,6 +37,7 @@ export function NextUpScreen() {
               ? `Sitting: ${round.sittingOut.map((id) => playerName(store.players, id)).join(", ")}`
               : "Nobody sitting"}
           </p>
+          <LiveShareButton sessionId={session.id} full />
           <Button
             size="lg"
             full

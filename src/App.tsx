@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppContext } from "./app-context.tsx";
+import { LiveSyncBanner } from "./components/LiveShare.tsx";
+import { notifyOperatorSync, startOperatorSync } from "./live/operator-sync.ts";
 import { actionReplans, runPlanned } from "./engine/planner-client.ts";
 import { reduce, type Action, type StepResult } from "./engine/session.ts";
 import { playRoundCue, unlockAudio } from "./lib/sound.ts";
@@ -47,6 +49,7 @@ export default function App() {
       window.setTimeout(() => setFlash(false), 220);
     }
     setSaveFailed(!saveStore(result.store));
+    notifyOperatorSync(result.store);
   };
 
   const runAction = (action: Action) => {
@@ -83,6 +86,12 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [view]);
 
+  useEffect(() => {
+    const stop = startOperatorSync();
+    notifyOperatorSync(storeRef.current);
+    return stop;
+  }, []);
+
   return (
     <AppContext.Provider value={{ store, dispatch, error, notice, planning, hostUnlocked, setHostUnlocked }}>
       <div className="min-h-dvh bg-bench text-ink">
@@ -92,6 +101,7 @@ export default function App() {
               Planning the next rounds…
             </p>
           )}
+          {store.active && <LiveSyncBanner />}
           {(error || notice || saveFailed) && (
             <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[480px] flex-col gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               {saveFailed && (

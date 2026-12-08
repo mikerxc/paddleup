@@ -21,7 +21,7 @@ export function Screen({
             Back
           </Button>
         ) : (
-          <p className="text-sm font-black tracking-wide uppercase">Paddle Up</p>
+          <p className="text-sm font-black tracking-wide uppercase">PaddleUp Live</p>
         )}
         <h1 className="min-w-0 flex-1 truncate text-center text-lg font-black">{title}</h1>
         <div className="flex min-w-16 justify-end">{action}</div>

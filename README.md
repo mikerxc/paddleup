@@ -1,6 +1,20 @@
-# Paddle Up
+# PaddleUp
 
-Phone-first scoreboard for pickleball open play. One person holds the phone: set up the games, let the app build fair doubles, tap in the scores, and read the session's results. There is no account and no server. Players, the live session, and past sessions stay in the browser.
+Phone-first scoreboard for pickleball open play, with a live view players can open from a link or QR code.
+
+One person runs the session on their phone: check people in, build fair doubles, tap in the scores, reshuffle, and end the session. That phone is the only writer. Players, ratings, and the live session stay in the browser first, so the courts keep moving with no signal. When the phone is online it publishes a public snapshot of the current round, the upcoming lineups, the bench, and the scores. Hidden skill ratings are not part of that snapshot.
+
+## Live view
+
+During a session, tap **Live link** on the play screen, the home screen, or the hold-up board. The sheet shows a QR code and a URL like:
+
+`https://mikerxc.github.io/paddleup/#/live/{sessionId}`
+
+Players open that page with no login. It listens to Firebase Realtime Database and picks up a reshuffle or score change within about a second. If the connection drops, the last lineup stays on screen with a **Reconnecting…** line, and that line goes away when the socket is back. An ended or missing session replaces the lineup with a clear message.
+
+The operator signs in with Firebase Anonymous Auth. Players only read. Rules in [`database.rules.json`](database.rules.json) allow anyone to read `sessions/{sessionId}`, let an authenticated user create a session, and after that let only the recorded `ownerUid` write it. Publish that file yourself in the Firebase console (Realtime Database → Rules). This repo does not deploy the rules.
+
+There are no push notifications. Offline writes are queued by the Firebase SDK and sent when the phone reconnects. The newest snapshot wins.
 
 ## Run it locally
 
@@ -10,13 +24,13 @@ npm test
 npm run dev
 ```
 
-Open the URL Vite prints (it uses port **43123**). On a phone, use the same Wi-Fi and the network address Vite shows.
+Open the URL Vite prints (port **43123**). On a phone, use the same Wi-Fi and the network address Vite shows.
 
 `npm run build` writes a static site to `dist/`. `npm run preview` serves that folder.
 
 ## Deploy to GitHub Pages
 
-The production build uses relative asset paths (`base: './'`), so the same `dist/` folder works at `https://<user>.github.io/<repo>/` without baking the repository name into the app.
+The production build uses relative asset paths (`base: './'`), so the same `dist/` folder works at `https://mikerxc.github.io/paddleup/`.
 
 1. Push this repo to GitHub.
 2. In the repo, open **Settings → Pages**.
@@ -25,24 +39,18 @@ The production build uses relative asset paths (`base: './'`), so the same `dist
 
 `public/.nojekyll` is copied into the build so a branch-based Pages setup will not drop files. The Actions workflow is the path to use.
 
+This site shares `mikerxc.github.io` with the production app at `/Paddle-up/`. Operator data is stored under `paddleup-live-v1`, not `paddle-up-v1`. The service worker is scoped to `/paddleup/`, caches only this app's files, and uses cache names that start with `paddleup-live-`. It does not intercept Firebase or other cross-origin requests.
+
 ## Defaults
 
-Confirmed with the group:
-
 | Setting | Default |
 | --- | --- |
-| Hidden skill | Kept on the phone, from **2.0 to 5.5**. Only a host edit changes it. Numbers stay off Players until PIN **000** unlocks them, and Lock or a refresh hides them again. |
+| Hidden skill | Kept on the operator's phone, from **2.0 to 5.5**. Only a host edit changes it. Numbers stay off Players until PIN **000** unlocks them, and Lock or a refresh hides them again. Ratings are never uploaded. |
 | Courts | **2** (switch to 1 in one tap; 3–8 are available) |
 | Game | First to **11**, **win by 2**, no cap. A final score stops on the exact winning total: **11–9** and **13–11** count; **15–5** and **12–5** do not |
-
-Chosen so nothing is hard-coded in silence:
-
-| Setting | Default |
-| --- | --- |
 | Starting hidden skill for a new player | **3.0** |
 | Rounds planned at the start | **4**. Finishing a round tops the upcoming list back up to **8**. **Add round** adds one more with no cap |
 | Sound when a round is ready | **On** |
-| Points-to-win and win-by | Editable in Settings, starting at 11 and 2 |
 | Host skill controls | **Off**. Enter PIN **000** in Settings to view or set a hidden skill. **Lock** hides the numbers again. |
 | Undo history | **50** compact steps for the open round. The button is greyed once the next round starts, and it does not undo that boundary. |
 | Past sessions kept | **40** |
@@ -62,4 +70,4 @@ Chosen so nothing is hard-coded in silence:
 
 Pairing uses ratings only. Each team total has to reach 5.0 when the players on court allow it (2.0 with 3.0 is fine, 2.0 with 2.0 is not). If that is impossible, the round still plays and that court is flagged. Who sits follows games played and sit-outs first; ties use the session salt and prefer a bench that leaves 5.0 teams possible. Partners and opponents both rotate, with partner repeats weighed more heavily, and the same partnership does not repeat from the previous round when another lineup exists. Someone coming back from a sit is paired with someone who stayed on when that is possible. Someone added mid-session joins the normal rotation, even with the group. They do not skip the line, and they are not charged sits for the rounds they missed.
 
-Settings can export a JSON backup (players, hidden skill history, settings, and past sessions) and restore it after a confirmation.
+Settings can export a JSON backup (players, hidden skill history, settings, and past sessions) and restore it after a confirmation. Backup files still use the `paddle-up-backup` format so a file from the production app can be imported on purpose. The download name is `paddleup-live-backup`.

@@ -3,7 +3,7 @@ import { reduce } from "./engine/session.ts";
 import { createInitialStore } from "./engine/session.ts";
 import { defaultSettings } from "./model.ts";
 import type { Player } from "./model.ts";
-import { buildBackup, loadStore, parseBackup, saveStore, type StorageLike } from "./storage.ts";
+import { buildBackup, loadStore, parseBackup, saveStore, STORAGE_KEY, type StorageLike } from "./storage.ts";
 
 class MemoryStorage implements StorageLike {
   private map = new Map<string, string>();
@@ -51,16 +51,16 @@ describe("storage", () => {
 
   it("starts clean when the saved data is junk", () => {
     const memory = new MemoryStorage();
-    memory.setItem("paddle-up-v1", "{");
+    memory.setItem(STORAGE_KEY, "{");
     expect(loadStore(memory).players).toEqual([]);
-    memory.setItem("paddle-up-v1", JSON.stringify({ version: 2 }));
+    memory.setItem(STORAGE_KEY, JSON.stringify({ version: 2 }));
     expect(loadStore(memory).settings.courts).toBe(2);
   });
 
   it("loads a v1 save that has no host flag and a legacy paused session", () => {
     const memory = new MemoryStorage();
     memory.setItem(
-      "paddle-up-v1",
+      STORAGE_KEY,
       JSON.stringify({
         version: 1,
         players: [{ id: "a", name: "Ann", gender: "female", skill: 3.2, createdAt: 1 }],
@@ -122,7 +122,7 @@ describe("storage", () => {
   it("loads players with no gender and migrates the old 2.0 default once", () => {
     const memory = new MemoryStorage();
     memory.setItem(
-      "paddle-up-v1",
+      STORAGE_KEY,
       JSON.stringify({
         version: 1,
         players: [
@@ -170,5 +170,37 @@ describe("storage", () => {
     expect(parsed.backup.players[0]?.skill).toBe(3);
     expect(parsed.backup.settings.defaultSkill).toBe(3);
     expect(parsed.backup.skillDefaultMigrated).toBe(true);
+  });
+
+  it("does not read or write the production app's localStorage key", () => {
+    const production = JSON.stringify({
+      version: 1,
+      players: [{ id: "prod", name: "From production", skill: 4.2, createdAt: 1 }],
+      settings: defaultSettings,
+    });
+    const memory = new MemoryStorage();
+    memory.setItem("paddle-up-v1", production);
+    const seen: string[] = [];
+    const spy: StorageLike = {
+      getItem(key) {
+        seen.push(key);
+        return memory.getItem(key);
+      },
+      setItem(key, value) {
+        seen.push(key);
+        memory.setItem(key, value);
+      },
+    };
+    expect(loadStore(spy).players).toEqual([]);
+    const store = {
+      ...createInitialStore(),
+      players: [{ id: "beta", name: "Beta", skill: 3.1, createdAt: 2 }],
+    };
+    expect(saveStore(store, spy)).toBe(true);
+    expect(seen.every((key) => key === STORAGE_KEY)).toBe(true);
+    expect(STORAGE_KEY).not.toBe("paddle-up-v1");
+    expect(memory.getItem("paddle-up-v1")).toBe(production);
+    expect(memory.getItem(STORAGE_KEY)).toContain("Beta");
+    expect(memory.getItem(STORAGE_KEY)).not.toContain("From production");
   });
 });

@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+import { Root } from "./Root.tsx";
 import "./index.css";
 
 const root = document.getElementById("root");
@@ -20,6 +20,6 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 );

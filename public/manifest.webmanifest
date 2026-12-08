@@ -1,7 +1,7 @@
 {
-  "name": "Paddle Up",
-  "short_name": "Paddle Up",
-  "description": "Run pickleball open play from your phone.",
+  "name": "PaddleUp Live",
+  "short_name": "PaddleUp Live",
+  "description": "Run pickleball open play and share a live court rotation.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

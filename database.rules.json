@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "sessions": {
+      "$sessionId": {
+        ".read": true,
+        ".write": "auth != null && newData.exists() && newData.child('ownerUid').val() === auth.uid && (!data.exists() || data.child('ownerUid').val() === auth.uid)",
+        ".validate": "newData.child('sessionId').val() === $sessionId && newData.child('ownerUid').isString() && newData.child('status').val().matches(/^(live|ended)$/) && newData.child('updatedAt').isNumber() && newData.hasChildren(['sessionId', 'ownerUid', 'status', 'updatedAt', 'title']) && !newData.hasChild('skill') && !newData.hasChild('skillLog') && !newData.hasChild('settings') && !newData.hasChild('players') && !newData.hasChild('undo') && !newData.hasChild('salt')"
+      }
+    },
+    "$denied": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

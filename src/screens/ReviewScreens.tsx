@@ -12,7 +12,7 @@ function downloadBackup(text: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "paddle-up-backup.json";
+  link.download = "paddleup-live-backup.json";
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -103,10 +103,10 @@ export function StatsScreen() {
             onClick={() => {
               const backup = buildBackup(store);
               const text = JSON.stringify(backup, null, 2);
-              const file = new File([text], "paddle-up-backup.json", { type: "application/json" });
+              const file = new File([text], "paddleup-live-backup.json", { type: "application/json" });
               const shareFile = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
               if (shareFile) {
-                void navigator.share({ files: [file], title: "Paddle Up backup" }).catch(() => downloadBackup(text));
+                void navigator.share({ files: [file], title: "PaddleUp Live backup" }).catch(() => downloadBackup(text));
                 return;
               }
               downloadBackup(text);

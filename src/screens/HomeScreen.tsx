@@ -1,6 +1,7 @@
 import ballUrl from "../assets/pickleball.webp";
 import { presentIds } from "../engine/session.ts";
 import { useApp } from "../app-context.tsx";
+import { LiveShareButton } from "../components/LiveShare.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { samplePlayers } from "../sample.ts";
 
@@ -15,7 +16,7 @@ export function HomeScreen() {
         <Pickleball />
         <div className="relative max-w-[calc(100%-6.75rem)] px-4 pt-4 pb-5">
           <p className="w-fit rounded-full border-2 border-white/80 bg-black/20 px-3 py-1 text-xs font-black tracking-[0.16em] text-ball uppercase">
-            Paddle Up
+            PaddleUp Live
           </p>
           <h1 className="mt-4 max-w-[12rem] text-[2.7rem] font-black leading-[0.95] tracking-tight">Open Play</h1>
           <p className="mt-3 max-w-[16rem] text-base font-semibold leading-snug text-white">
@@ -25,9 +26,12 @@ export function HomeScreen() {
       </header>
       <div className="flex flex-1 flex-col gap-3 px-3 py-3 pb-28">
         {live ? (
-          <Button size="lg" full variant="yellow" data-testid="continue-session" onClick={() => dispatch({ type: "nav", view: { name: "play" } })}>
-            Back to round {roundNumber} · {here} here
-          </Button>
+          <>
+            <Button size="lg" full variant="yellow" data-testid="continue-session" onClick={() => dispatch({ type: "nav", view: { name: "play" } })}>
+              Back to round {roundNumber} · {here} here
+            </Button>
+            <LiveShareButton sessionId={live.id} full />
+          </>
         ) : (
           <Button size="lg" full variant="yellow" data-testid="nav-checkin" onClick={() => dispatch({ type: "nav", view: { name: "checkin" } })}>
             Setup Games
